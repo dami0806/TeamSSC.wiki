@@ -107,12 +107,3 @@
 ➡ **50명 이하의 작은 채팅방에서는 ThreadPool도 괜찮지만,**
 ➡ **100명 이상의 동시 사용자가 있을 경우 RabbitMQ가 필수**
 
-🚀 🔹 **권장 아키텍처**
-- 메시지 전송: `WebSocket → RabbitMQ`로 처리 후 Consumer가 전송
-- RabbitMQ 설정 최적화: **Prefetch Count / ACK 적용**
-- **Rate Limiting + Circuit Breaker** 적용하여 서버 안정성 유지
-- **보안 강화:** `SecurityContextHolder` 대신 **STOMP 헤더**로 인증 정보 유지
-
----
-
-이로써 WebSocket 기반 실시간 채팅에서 **스레드 풀(Thread Pool)과 RabbitMQ의 성능 차이**를 실험하고 분석한 결과를 정리했습니다. 추가적인 실험이나 분석이 필요하시면 알려주세요! 🚀

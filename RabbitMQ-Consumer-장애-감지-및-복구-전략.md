@@ -55,6 +55,8 @@
 
 ---
 ## **최적의 장애 복구 전략 설계**
+<img width="991" alt="image" src="https://github.com/user-attachments/assets/66f5d0d8-53af-423d-a3ad-015f939116c7" />
+
 ### **재시도 횟수 설정 및 근거**
 ✅ **RabbitMQ 기본 설정**
 - Consumer가 NACK을 반환하는 과정에서 **무한 루프**가 발생하지 않도록 적절한 제한이 필요했습니다.

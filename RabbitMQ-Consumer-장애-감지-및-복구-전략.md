@@ -14,8 +14,8 @@
   2. Exchange는 적절한 Queue에 메시지를 전달.  
 3. Consumer가 Queue에서 메시지를 가져가 처리 (Pull 방식).  
  4. 메시지 처리 후 결과를 RabbitMQ에게 반환.  
-    - **ACK (정상 처리) → RabbitMQ에서 메시지 제거.   
-    - **NACK (처리 실패) → 메시지 재전송 또는 DLQ(Dead Letter Queue) 이동.    5. 
+    - **ACK** (정상 처리) → RabbitMQ에서 메시지 제거.   
+    - **NACK** (처리 실패) → 메시지 재전송 또는 DLQ(Dead Letter Queue) 이동.    5. 
  Consumer 장애 발생 시 RabbitMQ는 NACK을 감지하여 메시지를 재전송. 
 
 > **📌 참고 문서:** [RabbitMQ Acknowledgement Mechanism](https://www.rabbitmq.com/confirms.html)  
@@ -67,7 +67,7 @@
 ✅ **근거**
 - **3회 재시도 기준:** 네트워크 오류 또는 일시적 장애로 인해 NACK이 발생할 경우, 대부분 3회 이내로 해결됨.  
 - **서킷 브레이커 적용 후 추가 3회:** 서킷 브레이커는 Consumer가 일정 시간 동안 복구될 기회를 제공하기 때문에 추가 3회 재시도를 허용  
-- **DLQ 이동:** RabbitMQ는 기본적으로 **Dead Letter Queue (DLQ)**를 제공하여, 일정 횟수를 초과한 메시지를 안전하게 저장하고 후처리할 수 있도록 지원함.
+- **DLQ 이동:** RabbitMQ는 기본적으로 **Dead Letter Queue (DLQ)** 를 제공하여, 일정 횟수를 초과한 메시지를 안전하게 저장하고 후처리할 수 있도록 지원함.
 
 > **📌 참고 문서:** [RabbitMQ Dead Letter Exchange (DLX)](https://www.rabbitmq.com/dlx.html)
 

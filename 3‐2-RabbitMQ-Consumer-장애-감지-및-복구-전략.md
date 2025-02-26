@@ -127,7 +127,8 @@ RabbitMQ는 **개별 Consumer의 메시지 처리 상태를 기반으로 장애 
  **WebSocket 자동 재연결:** WebSocket 장애 발생 시 지수 백오프방식으로 자동 재연결  
  **STOMP 브로커 복구 시 메시지 재전송:** STOMP 브로커 장애가 해결되면, 서킷 브레이커를 해제하고 메시지 재전송  
 
-> 이부분은 따로 다룰 예정입니다.
+> 이부분은 따로 다루었습니다. 
+[전체 컨슈머 안정성 및 신뢰성 높이기 (WebSocket stomp)](https://github.com/dami0806/TeamSSC/wiki/%EC%A0%84%EC%B2%B4-%EC%BB%A8%EC%8A%88%EB%A8%B8-%EC%95%88%EC%A0%95%EC%84%B1-%EB%B0%8F-%EC%8B%A0%EB%A2%B0%EC%84%B1-%EB%86%92%EC%9D%B4%EA%B8%B0-(WebSocket-stomp)#websocket--stomp-%EA%B8%B0%EB%B0%98-%EC%A0%84%EC%B2%B4-consumer-%EC%95%88%EC%A0%95%EC%84%B1-%EB%B0%8F-%EC%8B%A0%EB%A2%B0%EC%84%B1-%ED%96%A5%EC%83%81-%EC%A0%84%EB%9E%B5)
 
 ---
 

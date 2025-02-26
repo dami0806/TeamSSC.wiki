@@ -12,15 +12,15 @@
 > 
   1. Producer가 메시지를 RabbitMQ의 Exchange에 발행 (Publish).  
   2. Exchange는 적절한 Queue에 메시지를 전달.  
-3. Consumer가 Queue에서 메시지를 가져가 처리 (Pull 방식).  
- 4. 메시지 처리 후 결과를 RabbitMQ에게 반환.  
+  3. Consumer가 Queue에서 메시지를 가져가 처리 (Pull 방식).  
+  4. 메시지 처리 후 결과를 RabbitMQ에게 반환.  
     - **ACK** (정상 처리) → RabbitMQ에서 메시지 제거.   
-    - **NACK** (처리 실패) → 메시지 재전송 또는 DLQ(Dead Letter Queue) 이동.    5. 
- Consumer 장애 발생 시 RabbitMQ는 NACK을 감지하여 메시지를 재전송. 
+    - **NACK** (처리 실패) → 메시지 재전송 또는 DLQ이동.  
+  5. Consumer 장애 발생 시 RabbitMQ는 NACK을 감지하여 메시지를 재전송. 
 
 > **📌 참고 문서:** [RabbitMQ Acknowledgement Mechanism](https://www.rabbitmq.com/confirms.html)  
 
- **RabbitMQ는 기본적으로 NACK을 감지할 수 있지만, 특정 Consumer를 자동으로 차단하는 기능을 제공하지 않기 때문에 감지 후 처리 시나리오를 생각해봤다.**
+ **RabbitMQ는 기본적으로 NACK을 감지할 수 있지만, 특정 Consumer를 자동으로 차단하는 기능을 제공하지 않기 때문에 감지 후 처리 시나리오를 생각했습니다.**
 
 
 ---
@@ -28,7 +28,7 @@
 
 ## **RabbitMQ의 NACK 처리 방식과 문제점**
 
-### 문제점 1: 동일 Consumer에게 지속적인 메시지 재전송 가능성**
+### 문제점: 동일 Consumer에게 지속적인 메시지 재전송 가능성
 - RabbitMQ는 **기본적으로 Round-Robin 방식으로 Consumer에게 메시지를 분배** 를 하는데,  
   **Queue에 다른 Consumer가 없거나 특정 Consumer가 계속 NACK을 반환하면** ,  
   같은 Consumer에게 메시지가 계속 전달될 가능성이 있습니다.  
@@ -38,7 +38,7 @@
 
 ### **해결 방법**
 - **서킷 브레이커 적용:** 일정 횟수 이상 실패한 Consumer를 차단해서 RabbitMQ가 다른 Consumer에게 메시지를 분배하도록 유도.
-- **RabbitMQ의 DLQ(Dead Letter Queue) 설정:** 최대 재시도 횟수를 초과하면 DLQ로 메시지를 이동시켜 무한 루프를 방지.
+- **RabbitMQ의 DLQ 설정:** 최대 재시도 횟수를 초과하면 DLQ로 메시지를 이동시켜 무한 루프를 방지.
 <img width="783" alt="image" src="https://github.com/user-attachments/assets/bd8b5663-b5bf-47fc-b5cd-290f5e409442" />
 
 
@@ -69,9 +69,9 @@
 ✅ **근거**
 - **3회 재시도 기준:** 네트워크 오류 또는 일시적 장애로 인해 NACK이 발생할 경우, 대부분 3회 이내로 해결됨.  
 - **서킷 브레이커 적용 후 추가 3회:** 서킷 브레이커는 Consumer가 일정 시간 동안 복구될 기회를 제공하기 때문에 추가 3회 재시도를 허용  
-- **DLQ 이동:** RabbitMQ는 기본적으로 **Dead Letter Queue (DLQ)** 를 제공하여, 일정 횟수를 초과한 메시지를 안전하게 저장하고 후처리할 수 있도록 지원함.
+- **DLQ 이동:** RabbitMQ는 기본적으로 **DLQ** 를 제공하여, 일정 횟수를 초과한 메시지를 안전하게 저장하고 후처리할 수 있도록 지원함.
 
-> **📌 참고 문서:** [RabbitMQ Dead Letter Exchange (DLX)](https://www.rabbitmq.com/dlx.html)
+> **📌 참고 문서:** [RabbitMQ Dead Letter Exchange](https://www.rabbitmq.com/dlx.html)
 
 ---
 
@@ -88,12 +88,12 @@
 ---
 
 ## **3. Consumer 범위 설정과 장애 유형에 따른 구분**  
-서킷 브레이커를 사용했을때 범위를 설정하면서 많은 고민을 했었다.
-개별 컨슈머 문제에 전체 범위의 서킷 브레이커를 사용하면 정상적인 컨슈머를 방해하는 상황이 일어나기때문에 개별 서킷브레이커를 적용했다.  
-그러면 전체적인 컨슈머 문제가 발생하는 상황과 그에 대한 전략은 어떻게 세워야 할지 생각을 해보았다.
+서킷 브레이커를 사용했을때 범위를 설정하면서 많은 고민을 했었습니다.
+개별 컨슈머 문제에 전체 범위의 서킷 브레이커를 사용하면 정상적인 컨슈머를 방해하는 상황이 일어나기때문에 개별 서킷브레이커를 적용했습니다.  
+그러면 전체적인 컨슈머 문제가 발생하는 상황과 그에 대한 전략은 어떻게 세워야 할지 생각을 해보았습니다.
 
 특정 Consumer만 장애를 겪는 것과, 전체 Consumer가 장애를 겪는 것은 원인이 다르므로,  
-**Consumer 범위를 세분화하고 그에 맞는 장애 감지 및 복구 전략을 도출해야 한다.**  
+**Consumer 범위를 세분화하고 각 범위에 대한 장애 감지 및 복구 전략을 도출해야 합니다.**  
 
 | 장애 유형  | 설명  | 원인 예시  | 감지 방법  | 서킷 브레이커 적용 여부  |
 |---------|--------------------|-------------------|-------------------|----------------|
@@ -119,7 +119,7 @@ RabbitMQ는 **개별 Consumer의 메시지 처리 상태를 기반으로 장애 
 
 ### **컨슈머 자체가 아닌 해당 문제위치에서 서킷브레이커 전략 도입**
  **서킷 브레이커 적용:** 전체 Consumer 장애 발생 시 서킷 브레이커를 활성화하여 일정 시간 동안 메시지 소비 중단  
- **WebSocket 자동 재연결:** WebSocket 장애 발생 시 지수 백오프(Exponential Backoff) 방식으로 자동 재연결  
+ **WebSocket 자동 재연결:** WebSocket 장애 발생 시 지수 백오프방식으로 자동 재연결  
  **STOMP 브로커 복구 시 메시지 재전송:** STOMP 브로커 장애가 해결되면, 서킷 브레이커를 해제하고 메시지 재전송  
 
 > 이부분은 따로 다룰 예정입니다.

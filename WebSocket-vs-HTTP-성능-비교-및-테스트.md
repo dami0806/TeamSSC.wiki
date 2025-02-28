@@ -18,12 +18,17 @@
 
 ---
 ## **테스트 결과 그래프**
+
+<img width="642" alt="image" src="https://github.com/user-attachments/assets/30e47858-18d6-4ea5-96f0-86ff2587f6a6" />
+
 ### **WebSocket 성능 그래프**
-![WebSocket 성능 분석](https://github.com/user-attachments/assets/6bf93500-30b0-43af-9816-d5fca2ba51f5)
+<img width="770" alt="image" src="https://github.com/user-attachments/assets/f279a8e4-9958-49c1-818e-e9e2ed468ba0" />
+
 
 ### **HTTP 성능 그래프**
-![HTTP 성능 분석](https://github.com/user-attachments/assets/6348e912-a610-4246-8ec8-93dfcc9f971b)
+<img width="803" alt="image" src="https://github.com/user-attachments/assets/f949f1a9-8354-4985-86b8-ce3caecd8dcf" />
 
+초반에는 websocket의 connect Time이 컸지만 이후에는 줄어들어 데이터 크기와 네트워크 부하면에서 낮은것을 볼수 있었다.
 
 ## **2. 성능 비교 결과**
 | 항목 | HTTP | WebSocket |

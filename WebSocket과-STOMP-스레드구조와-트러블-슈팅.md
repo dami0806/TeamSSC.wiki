@@ -63,22 +63,3 @@
 
 > 즉, 브로드캐스트 시에는 SecurityContextHolder가 설정되지 않으며, 메시지 내부의 Principal 정보만 유지된다.
 
----
-## 트러블슈팅
-
-<img width="939" alt="image" src="https://github.com/user-attachments/assets/90d75009-0a75-4d92-8ed9-08c333d35eea" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

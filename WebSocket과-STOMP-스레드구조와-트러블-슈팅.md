@@ -11,10 +11,10 @@
 
 1. **SecurityContext 객체는 처음에 ThreadLocal 밖에서 생성됨**
 2.  **각 쓰레드는 SecurityContextHolder의 `ThreadLocal`을 통해 자신만의 SecurityContext를 참조**
-3. **새로운 쓰레드에서는 SecurityContextHolder(ThreadLocal)에 저장된 기존 SecurityContext를 공유하지 않음 → 별도의 SecurityContext를 다시 생성하여 저장해야 함**
+3. **새로운 쓰레드에서는 SecurityContextHolder(ThreadLocal)에 저장된 기존 SecurityContext를 공유하지 않음 → 별도의 SecurityContext를 다시 생성해서 저장해야 함**
 4. **쓰레드가 종료되면 `ThreadLocal` 공간이 해제되며, SecurityContext도 제거됨**
 
-※ SecurityContextHolder는 공용 객체이며, 내부에서 ThreadLocal<SecurityContext>를 사용하여 각 쓰레드마다 독립적인 SecurityContext를 관리
+※ SecurityContextHolder는 공용 객체이며, 내부에서 ThreadLocal<SecurityContext>를 사용해서 각 쓰레드마다 독립적인 SecurityContext를 관리
 
 ---
 
@@ -59,7 +59,7 @@
 | --- | --- | --- |
 | **1️⃣ STOMP 메시지가 브로커를 거쳐 브로드캐스트됨** | 새로운 쓰레드에서 실행될 수 있음 | 메시지 내부의 Principal 정보는 유지됨 |
 | **2️⃣ SecurityContextHolder 사용 여부** | ❌ 사용되지 않음 | **SecurityContextHolder(ThreadLocal)는 자동 설정되지 않음** |
-| **3️⃣ 메시지 내부의 Principal을 사용** | `STOMP 메시지 내부의 Principal을 그대로 사용` | 메시지 작성 시 설정된 Principal 정보를 유지하여 브로드캐스트 |
+| **3️⃣ 메시지 내부의 Principal을 사용** | `STOMP 메시지 내부의 Principal을 그대로 사용` | 메시지 작성 시 설정된 Principal 정보를 유지해서 브로드캐스트 |
 
 > 즉, 브로드캐스트 시에는 SecurityContextHolder가 설정되지 않으며, 메시지 내부의 Principal 정보만 유지된다.
 

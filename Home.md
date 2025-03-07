@@ -10,7 +10,7 @@
 
 - [2. Thread Pool 적용](https://github.com/dami0806/TeamSSC/wiki/2.-Thread-Pool-%EC%A0%81%EC%9A%A9)
 
-- [🔥3‐1 RabbitMQ 도입](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%901-RabbitMQ-%EB%8F%84%EC%9E%85)
+- [🔥 3‐1 RabbitMQ 도입](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%901-RabbitMQ-%EB%8F%84%EC%9E%85)
 
 - [3‐2 RabbitMQ Consumer 장애 감지 및 복구 전략](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%902-RabbitMQ-Consumer-%EC%9E%A5%EC%95%A0-%EA%B0%90%EC%A7%80-%EB%B0%8F-%EB%B3%B5%EA%B5%AC-%EC%A0%84%EB%9E%B5)
 
@@ -18,4 +18,4 @@
 
 - [3‐4 전체 컨슈머 안정성 및 신뢰성 높이기 (WebSocket stomp)](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%904-%EC%A0%84%EC%B2%B4-%EC%BB%A8%EC%8A%88%EB%A8%B8-%EC%95%88%EC%A0%95%EC%84%B1-%EB%B0%8F-%EC%8B%A0%EB%A2%B0%EC%84%B1-%EB%86%92%EC%9D%B4%EA%B8%B0-(WebSocket-stomp))
 
-- [3‐5 Dead Letter Queue메시지 처리 전략](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%905-Dead-Letter-Queue%EB%A9%94%EC%8B%9C%EC%A7%80-%EC%B2%98%EB%A6%AC-%EC%A0%84%EB%9E%B5)
+- [🔥 3‐5 Dead Letter Queue메시지 처리 전략](https://github.com/dami0806/TeamSSC/wiki/3%E2%80%905-Dead-Letter-Queue%EB%A9%94%EC%8B%9C%EC%A7%80-%EC%B2%98%EB%A6%AC-%EC%A0%84%EB%9E%B5)

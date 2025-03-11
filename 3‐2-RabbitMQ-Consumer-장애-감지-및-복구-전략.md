@@ -58,7 +58,10 @@
 
 ---
 ## **2. 최적의 장애 복구 전략 설계**
-<img width="991" alt="image" src="https://github.com/user-attachments/assets/66f5d0d8-53af-423d-a3ad-015f939116c7" />
+<img width="990" alt="image" src="https://github.com/user-attachments/assets/66f5d0d8-53af-423d-a3ad-015f939116c7" />
+
+- DLQ는 메시지 손실을 막기 위해 특정 메시지를 따로 보관
+- 서킷 브레이커는 Consumer 부하를 줄이기 위해 Consumer를 일시적으로 차단
 
 ### **재시도 횟수 설정 및 근거**  
 
@@ -77,6 +80,7 @@
 
 > **📌 참고 문서:** [RabbitMQ Dead Letter Exchange](https://www.rabbitmq.com/dlx.html)
 
+
 ---
 
 ## **최종 복구 전략**
@@ -90,8 +94,75 @@
 > **RabbitMQ + 서킷 브레이커 + DLQ를 조합하여 최적의 장애 감지 및 복구 시스템을 구축**
 
 ---
+## RabbitMQ Consumer 장애 감지 및 복구 흐름
 
-## **3. Consumer 범위 설정과 장애 유형에 따른 구분**  
+### 1. Consumer 장애 감지   
+RabbitMQ에서 Consumer가 메시지를 처리할 때 NACK이 발생 감지함.  
+NACK이 3 번 발생하면 서킷 브레이커가 동작하도록 설정.
+
+### 2. 서킷 브레이커 활성화 기준   
+
+- 50% 이상 실패율 발생 시 서킷 브레이커 OPEN 상태로 전환.  
+- 최근 10개 요청 기준으로 실패율 계산(slidingWindowSize = 10).  
+- 서킷 브레이커가 OPEN 상태가 되면 일정 시간(10초) 동안 새로운 요청 차단.  
+
+```java
+
+Resilience4jConfig.java 파일  
+
+ @Bean
+public CircuitBreakerConfig rabbitMQCircuitBreakerConfig() {
+    return CircuitBreakerConfig.custom()
+            .failureRateThreshold(50)  // 50% 이상 실패하면 차단 (NACK 발생률 기준)
+            .waitDurationInOpenState(Duration.ofSeconds(10))  // 10초 후 반열림
+            .slidingWindowSize(10)  // 최근 10개 요청 기준으로 실패율 계산
+            .build();
+}
+
+```
+- failureRateThreshold(50%) → 최근 10개의 메시지 중 5개 이상 NACK이면 서킷 브레이커 작동
+- waitDurationInOpenState(10초) → 서킷 브레이커 OPEN 후 10초 동안 메시지 전달 차단
+- slidingWindowSize(10) → 최근 10개 요청을 기준으로 실패율 계산 (과거의 실패율 계산시 서킷의 성능이 낮아짐)
+
+
+
+### 3. 서킷 브레이커가 동작하면?  
+
+Consumer가 메시지를 받지 않도록 차단(OPEN 상태).  
+일정 시간이 지나면 Half-Open 상태로 전환하여 테스트 메시지를 전송.  
+Consumer가 정상적으로 메시지를 처리하면 서킷 브레이커 CLOSED(정상 운영) 상태로 복구.  
+
+### 4. 서킷 브레이커 복구 테스트  
+
+서킷 브레이커가 Half-Open 상태로 전환되면 테스트 메시지를 보내 정상 동작 여부를 확인.  
+테스트 실패 시 다시 OPEN 상태 유지.  
+테스트 성공 시 서킷 브레이커 CLOSED 상태로 복구.  
+
+---
+## 3.서킷 브레이커와 DLQ가 함께 동작하는 최적의 방법  
+
+### 메시지 6개일 경우 상황 정리
+🔥RabbitMQ의 재시도는 "메시지 단위", 서킷 브레이커는 "Consumer 단위"로 동작
+
+
+요청 번호 | 메시지 상태 | 실패 여부 | 서킷 브레이커 상태 | RabbitMQ 동작
+-- | -- | -- | -- | --
+1 | 메시지 A | ✅ 성공 | CLOSED (정상) | 정상 처리
+2 | 메시지 B | ❌ 실패 (1회 NACK) | CLOSED (정상) | 재시도
+3 | 메시지 C | ✅ 성공 | CLOSED (정상) | 정상 처리
+4 | 메시지 B (재시도) | ❌ 실패 (2회 NACK) | CLOSED (정상) | 재시도
+5 | 메시지 B (재시도) | ❌ 실패 (3회 NACK) | CLOSED (정상) | ✅ DLQ 이동
+6 | 메시지 D | ❌ 실패 (1회 NACK) | ❗ 50% 실패율 초과 → 서킷 브레이커 OPEN | 메시지 대기 (Queue 유지)
+
+- 메시지 B는 3번 실패 -> DLQ로 이동
+- 메시지 D는 1번 실패했지만, 서킷 브레이커가 50% 이상 실패율을 감지해서 OPEN 상태
+- 서킷 브레이커가 OPEN으로 Consumer가 추가 메시지를 받지 못함
+- RabbitMQ는 서킷 브레이커 영향을 받지 않으므로, 메시지 D는 Queue에 계속 대기
+
+
+---
+
+## **4. Consumer 범위 설정과 장애 유형에 따른 구분**  
 서킷 브레이커를 사용했을때 **범위** 를 설정하면서 많은 고민을 했었습니다.
 `개별 컨슈머 문제`에 전체 범위의 서킷 브레이커를 사용하면 `다른 정상적인 컨슈머`를 방해하는 상황이 일어나기때문에 개별 서킷브레이커를 적용했습니다.  
 그러면 전체적인 컨슈머 문제가 발생하는 상황과 그에 대한 전략은 어떻게 세워야 할지 생각을 해보았습니다.
@@ -101,12 +172,19 @@
 
 | 장애 유형  | 설명  | 원인 예시  | 감지 방법  | 서킷 브레이커 적용 여부  |
 |---------|--------------------|-------------------|-------------------|----------------|
-| **개별 Consumer 장애** | 특정 Consumer만 메시지를 처리하지 못하는 경우 | 특정 Consumer의 OOM(메모리 부족), CPU 과부하, 비즈니스 로직 오류 | NACK 횟수 감지, ACK 지연 감지 | ✅ 적용 |
+| **개별 Consumer 장애** | 특정 Consumer만 메시지를 처리하지 못하는 경우 | 특정 Consumer의 메모리부족, CPU 과부하, 비즈니스 로직 오류 | NACK 횟수 감지, ACK 지연 감지 | ✅ 적용 |
 | **전체 Consumer 장애 (WebSocket/STOMP 포함)** | 모든 Consumer가 장애를 겪어 메시지를 처리하지 못하는 경우 | WebSocket 서버 장애, STOMP 브로커 장애, 네트워크 장애 | WebSocket 상태 감지 / STOMP 오류 코드 감지 | ✅ 적용 |
 | **RabbitMQ 브로커 장애** | RabbitMQ 브로커 자체가 다운되어 메시지 전송이 불가능한 경우 | RabbitMQ 브로커 장애, 네트워크 단절, 디스크 공간 부족 | RabbitMQ ConnectionListener 활용 | ✅ 적용 |
 
 > RabbitMQ에서는 개별 Consumer 장애는 감지할 수 있지만, "전체 Consumer 장애"를 감지하는 기능은 없다.  
 **모든 Consumer가 동시에 장애를 겪는다면, RabbitMQ 브로커 장애 또는 네트워크 장애로 인해 발생한 문제일 가능성이 높다.**  
+---
+## 최종 정리 
+서킷 브레이커가 OPEN 상태이면 Consumer가 메시지를 받을 수 없고,  
+서버는 계속 메시지를 받을 수 있고, 실패한 메시지는 DLQ로 이동이 가능하다.  
+
+서킷 브레이커 도입으로 메시지 처리는 가능하지만, Consumer가 일시적으로 멈춰서 서버 부하를 방지하고  
+재시도 + DLQ전략으로 메시지의 안정성을 보장 확보
 
 ---
 
